@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏦 Фат Банк - Симулятор банківських операцій</title>
+    <meta name="description" content="Фат Банк - симулятор банківських операцій з клікером, кредитами, переводами та адмін-панеллю">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏦</text></svg>">
+</head>
+<body>
+    <!-- Кнопка установки PWA -->
+    <button id="installButton" class="install-btn">
+        <i class="fas fa-download"></i> Встановити додаток
+    </button>
+
+    <!-- Экран аутентификации -->
+    <div id="authScreen" class="container">
+        <div class="auth-container">
+            <div class="logo">
+                <i class="fas fa-university"></i>
+                <h1>Фат Банк</h1>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="loginTab">Вхід</button>
+                <button class="auth-tab" id="registerTab">Реєстрація</button>
+            </div>
+            
+            <form id="loginForm" class="auth-form active">
+                <div class="form-group">
+                    <label for="loginEmail">Email:</label>
+                    <input type="email" id="loginEmail" class="form-control" placeholder="example@gmail.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Пароль:</label>
+                    <input type="password" id="loginPassword" class="form-control" placeholder="••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Увійти</button>
+                <div class="admin-hint">
+                </div>
+            </form>
+            
+            <form id="registerForm" class="auth-form">
+                <div class="form-group">
+                    <label for="registerName">Ім'я:</label>
+                    <input type="text" id="registerName" class="form-control" placeholder="Іван Петренко" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Email:</label>
+                    <input type="email" id="registerEmail" class="form-control" placeholder="example@gmail.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Пароль (мін. 6 символів):</label>
+                    <input type="password" id="registerPassword" class="form-control" placeholder="••••••" minlength="6" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Зареєструватися</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Основной интерфейс банка -->
+    <div id="bankApp" class="container" style="display: none;">
+        <!-- Шапка -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-university"></i>
+                <h1>Фат Банк</h1>
+            </div>
+            <div class="user-info">
+                <div class="balance">
+                    <i class="fas fa-wallet"></i>
+                    <span id="currentBalance">0</span> ₴
+                </div>
+                <div class="user-menu">
+                    <span id="userNameDisplay">Користувач</span>
+                    <button class="btn btn-outline" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Основной контент -->
+        <div class="main-content">
+            <!-- Панель навигации -->
+            <nav class="nav-panel">
+                <div class="nav-item active" data-screen="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span>Головна</span>
+                </div>
+                <div class="nav-item" data-screen="clicker">
+                    <i class="fas fa-mouse-pointer"></i>
+                    <span>Клікер (+1₴)</span>
+                </div>
+                <div class="nav-item" data-screen="loans">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Кредити</span>
+                </div>
+                <div class="nav-item" data-screen="transfer">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>Переказ</span>
+                </div>
+                <div class="nav-item" data-screen="support">
+                    <i class="fas fa-headset"></i>
+                    <span>Підтримка</span>
+                </div>
+                <div class="nav-item" id="adminNavItem" style="display: none;" data-screen="admin">
+                    <i class="fas fa-user-shield"></i>
+                    <span>Адмін-панель</span>
+                </div>
+            </nav>
+
+            <!-- Экраны -->
+            <div class="screen-container">
+                <!-- Главная панель -->
+                <div id="dashboardScreen" class="screen active">
+                    <h2 class="screen-title">
+                        <i class="fas fa-home"></i> Головна панель
+                    </h2>
+                    
+                    <div class="card welcome-card">
+                        <h3>Вітаємо, <span id="userName">Користувач</span>! 👋</h3>
+                        <p>Фат Банк - ваш надійний фінансовий партнер. Керуйте своїми фінансами зручно та безпечно.</p>
+                    </div>
+                    
+                    <div class="card">
+                        <h3><i class="fas fa-credit-card"></i> Ваша банківська картка</h3>
+                        <div class="bank-card">
+                            <div class="bank-card-header">
+                                <div class="bank-card-logo">
+                                    <i class="fas fa-university"></i>
+                                    <span>FAT BANK</span>
+                                </div>
+                                <div class="bank-card-chip">
+                                    <i class="fas fa-microchip"></i>
+                                </div>
+                            </div>
+                            <div class="bank-card-number" id="userCardNumber">
+                                **** **** **** ****
+                            </div>
+                            <div class="bank-card-footer">
+                                <div class="bank-card-holder">
+                                    <div class="label">Власник картки</div>
+                                    <div class="value" id="cardHolderName">ІМ'Я ВЛАСНИКА</div>
+                                </div>
+                                <div class="bank-card-expiry">
+                                    <div class="label">Термін дії</div>
+                                    <div class="value" id="cardExpiry">MM/YY</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="dashboardBalance">0 ₴</div>
+                                <div class="stat-label">Поточний баланс</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-hand-pointer"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="clickCount">0</div>
+                                <div class="stat-label">Кількість кліків</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-file-invoice-dollar"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="activeLoansCount">0</div>
+                                <div class="stat-label">Активні кредити</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="totalIncome">0 ₴</div>
+                                <div class="stat-label">Загальний дохід</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Кликер -->
+                <div id="clickerScreen" class="screen">
+                    <h2 class="screen-title">
+                        <i class="fas fa-mouse-pointer"></i> Клікер для заробітку
+                    </h2>
+                    
+                    <div class="clicker-container">
+                        <div class="clicker-info">
+                            <div class="clicker-stat">
+                                <div class="label">Ваш баланс:</div>
+                                <div class="value" id="clickerBalance">0 ₴</div>
+                            </div>
+                            <div class="clicker-stat">
+                                <div class="label">Кількість кліків:</div>
+                                <div class="value" id="clickerClicks">0</div>
+                            </div>
+                        </div>
+                        
+                        <div class="clicker-center">
+                            <button class="clicker-btn" id="clickerButton">
+                                <div class="clicker-icon">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                </div>
+                                <div class="clicker-text">
+                                    Клікни тут!
+                                </div>
+                                <div class="clicker-subtext">
+                                    +1 ₴ за клік
+                                </div>
+                            </button>
+                            
+                            <div class="clicker-bonus">
+                                <i class="fas fa-trophy"></i>
+                                Заробіть 1000 ₴ для більших кредитів!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Кредиты -->
+                <div id="loansScreen" class="screen">
+                    <h2 class="screen-title">
+                        <i class="fas fa-credit-card"></i> Кредити
+                    </h2>
+                    
+                    <div class="cards-grid">
+                        <div class="card">
+                            <h3><i class="fas fa-plus-circle"></i> Оформити новий кредит</h3>
+                            
+                            <div class="form-group">
+                                <label for="loanAmount">
+                                    <i class="fas fa-money-bill"></i> Сума кредиту (₴):
+                                </label>
+                                <input type="range" id="loanAmount" min="100" max="10000" step="100" value="1000">
+                                <div class="range-value">
+                                    <span id="loanAmountValue">1000</span> ₴
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="loanTerm">
+                                    <i class="fas fa-calendar-alt"></i> Термін (місяців):
+                                </label>
+                                <div class="loan-terms">
+                                    <button class="loan-term-btn active" data-months="3">
+                                        3 міс. <small>(5%)</small>
+                                    </button>
+                                    <button class="loan-term-btn" data-months="6">
+                                        6 міс. <small>(10%)</small>
+                                    </button>
+                                    <button class="loan-term-btn" data-months="12">
+                                        12 міс. <small>(20%)</small>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="loan-summary">
+                                <div class="summary-item">
+                                    <span>Сума кредиту:</span>
+                                    <span id="summaryAmount">1000 ₴</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span>Відсотки:</span>
+                                    <span id="summaryInterest">50 ₴</span>
+                                </div>
+                                <div class="summary-item total">
+                                    <span>До сплати:</span>
+                                    <span id="summaryTotal">1050 ₴</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span>Щомісячний платіж:</span>
+                                    <span id="summaryMonthly">350 ₴</span>
+                                </div>
+                            </div>
+                            
+                            <button class="btn btn-success btn-block" id="applyLoanBtn">
+                                <i class="fas fa-file-contract"></i> Оформити кредит
+                            </button>
+                            
+                            <div class="loan-note">
+                                <i class="fas fa-info-circle"></i> Кредитна сума відразу надійде на ваш баланс.
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <h3><i class="fas fa-list-alt"></i> Ваші активні кредити</h3>
+                            <div id="activeLoansList">
+                                <div class="empty-state">
+                                    <i class="fas fa-file-invoice-dollar"></i>
+                                    <p>У вас немає активних кредитів</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Переводы -->
+                <div id="transferScreen" class="screen">
+                    <h2 class="screen-title">
+                        <i class="fas fa-exchange-alt"></i> Переказ коштів
+                    </h2>
+                    
+                    <div class="cards-grid">
+                        <div class="card">
+                            <h3><i class="fas fa-paper-plane"></i> Новий переказ</h3>
+                            
+                            <div class="form-group">
+                                <label for="recipientCard">
+                                    <i class="fas fa-credit-card"></i> Номер картки отримувача:
+                                </label>
+                                <input type="text" id="recipientCard" class="form-control" 
+                                       placeholder="0000 0000 0000 0000" maxlength="19">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="transferAmount">
+                                    <i class="fas fa-money-bill"></i> Сума (₴):
+                                </label>
+                                <input type="number" id="transferAmount" class="form-control" 
+                                       placeholder="100" min="1">
+                            </div>
+                            
+                            <div class="transfer-preview">
+                                <div class="preview-item">
+                                    <span>З вашого рахунку:</span>
+                                    <span id="previewFrom">0 ₴</span>
+                                </div>
+                                <div class="preview-item">
+                                    <span>До отримувача:</span>
+                                    <span id="previewTo">0 ₴</span>
+                                </div>
+                                <div class="preview-item">
+                                    <span>Комісія:</span>
+                                    <span>0 ₴</span>
+                                </div>
+                                <div class="preview-item total">
+                                    <span>Разом:</span>
+                                    <span id="previewTotal">0 ₴</span>
+                                </div>
+                            </div>
+                            
+                            <button class="btn btn-primary btn-block" id="sendTransferBtn">
+                                <i class="fas fa-paper-plane"></i> Надіслати переказ
+                            </button>
+                            
+                            <div class="transfer-note">
+                                <i class="fas fa-exclamation-triangle"></i> Переказ можливий лише зареєстрованим користувачам.
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <h3><i class="fas fa-history"></i> Історія переказів</h3>
+                            <div id="transferHistory">
+                                <div class="empty-state">
+                                    <i class="fas fa-exchange-alt"></i>
+                                    <p>У вас ще немає переказів</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Поддержка -->
+                <div id="supportScreen" class="screen">
+                    <h2 class="screen-title">
+                        <i class="fas fa-headset"></i> Технічна підтримка
+                    </h2>
+                    
+                    <div class="cards-grid">
+                        <div class="card">
+                            <h3><i class="fas fa-question-circle"></i> Зв'язатися з підтримкою</h3>
+                            
+                            <div class="form-group">
+                                <label for="supportSubject">
+                                    <i class="fas fa-heading"></i> Тема:
+                                </label>
+                                <input type="text" id="supportSubject" class="form-control" 
+                                       placeholder="Наприклад: Проблема з кредитом">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="supportMessage">
+                                    <i class="fas fa-comment-alt"></i> Повідомлення:
+                                </label>
+                                <textarea id="supportMessage" class="form-control" rows="5" 
+                                          placeholder="Опишіть вашу проблему..."></textarea>
+                            </div>
+                            
+                            <button class="btn btn-primary btn-block" id="sendSupportBtn">
+                                <i class="fas fa-paper-plane"></i> Надіслати запит
+                            </button>
+                            
+                            <div class="support-note">
+                                <i class="fas fa-clock"></i> Ми відповімо вам протягом 24 годин.
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <h3><i class="fas fa-question-circle"></i> Часті питання</h3>
+                            
+                            <div class="faq-list">
+                                <div class="faq-item">
+                                    <div class="faq-question">
+                                        <i class="fas fa-question"></i>
+                                        Як отримати кредит?
+                                    </div>
+                                    <div class="faq-answer">
+                                        Перейдіть у розділ "Кредити", оберіть суму та термін, натисніть "Оформити кредит".
+                                    </div>
+                                </div>
+                                
+                                <div class="faq-item">
+                                    <div class="faq-question">
+                                        <i class="fas fa-question"></i>
+                                        Як переказати гроші?
+                                    </div>
+                                    <div class="faq-answer">
+                                        У розділі "Переказ" введіть номер картки отримувача та суму, натисніть "Надіслати переказ".
+                                    </div>
+                                </div>
+                                
+                                <div class="faq-item">
+                                    <div class="faq-question">
+                                        <i class="fas fa-question"></i>
+                                        Кредит не надійшов на баланс
+                                    </div>
+                                    <div class="faq-answer">
+                                        Зверніться до технічної підтримки, ми вирішимо цю проблему.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Админ-панель -->
+                <div id="adminScreen" class="screen">
+                    <h2 class="screen-title">
+                        <i class="fas fa-user-shield"></i> Адмін-панель
+                    </h2>
+                    
+                    <div class="admin-tabs">
+                        <button class="admin-tab active" data-admin-tab="users">
+                            <i class="fas fa-users"></i> Користувачі
+                        </button>
+                        <button class="admin-tab" data-admin-tab="support">
+                            <i class="fas fa-headset"></i> Підтримка
+                            <span class="badge" id="supportBadge">0</span>
+                        </button>
+                        <button class="admin-tab" data-admin-tab="finance">
+                            <i class="fas fa-money-bill-wave"></i> Фінанси
+                        </button>
+                    </div>
+                    
+                    <!-- Управление пользователями -->
+                    <div id="adminUsers" class="admin-section active">
+                        <div class="admin-stats">
+                            <div class="stat-card admin-stat">
+                                <div class="stat-icon">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="totalUsers">0</div>
+                                    <div class="stat-label">Користувачів</div>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card admin-stat">
+                                <div class="stat-icon">
+                                    <i class="fas fa-unlock"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="activeUsers">0</div>
+                                    <div class="stat-label">Активних</div>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card admin-stat">
+                                <div class="stat-icon">
+                                    <i class="fas fa-lock"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="blockedUsers">0</div>
+                                    <div class="stat-label">Заблокованих</div>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card admin-stat">
+                                <div class="stat-icon">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="totalMoney">0 ₴</div>
+                                    <div class="stat-label">Грошей у системі</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-list"></i> Список користувачів</h3>
+                                <div class="search-box">
+                                    <i class="fas fa-search"></i>
+                                    <input type="text" id="userSearch" placeholder="Пошук користувачів...">
+                                </div>
+                            </div>
+                            <div id="usersList">
+                                <div class="empty-state">
+                                    <i class="fas fa-users"></i>
+                                    <p>Користувачів не знайдено</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Вопросы поддержки -->
+                    <div id="adminSupport" class="admin-section">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-headset"></i> Запити в підтримку</h3>
+                            </div>
+                            <div id="supportRequestsList">
+                                <div class="empty-state">
+                                    <i class="fas fa-comments"></i>
+                                    <p>Запитів в підтримку немає</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Финансовые операции -->
+                    <div id="adminFinance" class="admin-section">
+                        <div class="cards-grid">
+                            <div class="card">
+                                <h3><i class="fas fa-plus-circle"></i> Нарахування коштів</h3>
+                                
+                                <div class="form-group">
+                                    <label for="moneyUserSelect">Користувач:</label>
+                                    <select id="moneyUserSelect" class="form-control">
+                                        <option value="">Оберіть користувача...</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="moneyAmount">Сума (₴):</label>
+                                    <input type="number" id="moneyAmount" class="form-control" 
+                                           value="100" min="1" max="1000000">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="moneyReason">Причина нарахування:</label>
+                                    <select id="moneyReason" class="form-control">
+                                        <option value="bonus">Бонус за активність</option>
+                                        <option value="promo">Акційна винагорода</option>
+                                        <option value="compensation">Компенсація</option>
+                                        <option value="other">Інша причина</option>
+                                    </select>
+                                </div>
+                                
+                                <button class="btn btn-success btn-block" id="addMoneyBtn">
+                                    <i class="fas fa-plus-circle"></i> Нарахувати кошти
+                                </button>
+                            </div>
+                            
+                            <div class="card">
+                                <h3><i class="fas fa-minus-circle"></i> Списання коштів</h3>
+                                
+                                <div class="form-group">
+                                    <label for="deductUserSelect">Користувач:</label>
+                                    <select id="deductUserSelect" class="form-control">
+                                        <option value="">Оберіть користувача...</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="deductAmount">Сума (₴):</label>
+                                    <input type="number" id="deductAmount" class="form-control" 
+                                           value="100" min="1" max="1000000">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="deductReason">Причина списання:</label>
+                                    <select id="deductReason" class="form-control">
+                                        <option value="commission">Комісія</option>
+                                        <option value="penalty">Штраф</option>
+                                        <option value="correction">Корекція</option>
+                                        <option value="other">Інша причина</option>
+                                    </select>
+                                </div>
+                                
+                                <button class="btn btn-danger btn-block" id="deductMoneyBtn">
+                                    <i class="fas fa-minus-circle"></i> Списання коштів
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <h3><i class="fas fa-credit-card"></i> Генератор банківських карт</h3>
+                            
+                            <div class="card-generator">
+                                <div class="form-group">
+                                    <label for="cardUserSelect">Для користувача:</label>
+                                    <select id="cardUserSelect" class="form-control">
+                                        <option value="">Оберіть користувача...</option>
+                                    </select>
+                                </div>
+                                
+                                <button class="btn btn-primary" id="generateCardBtn">
+                                    <i class="fas fa-magic"></i> Згенерувати нову картку
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Уведомления -->
+    <div id="notification" class="notification"></div>
+
+    <!-- Модальные окна -->
+    <div id="modalOverlay" class="modal-overlay"></div>
+    
+    <!-- Модальное окно для операций -->
+    <div id="operationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Повідомлення</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="modalMessage">Текст повідомлення...</p>
+                <div id="modalContent"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="modalConfirm">OK</button>
+                <button class="btn btn-secondary" id="modalCancel">Скасувати</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Service Worker для PWA -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/sw.js').catch(function(error) {
+                    console.log('Service Worker registration failed:', error);
+                });
+            });
+        }
+    </script>
+
+    <!-- Подключение JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>
